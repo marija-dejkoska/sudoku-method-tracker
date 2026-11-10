@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
@@ -5,23 +6,39 @@ type GoalCellProps = {row: number; col: number; }
 export default function GoalCell({ row, col }: GoalCellProps) {
     const router = useRouter();
 
-    return <Pressable style={[
-        styles.cell,
-        row % 3 === 0 && styles.topBorder,
-        col % 3 === 0 && styles.leftBorder,
-        row === 8 && styles.bottomBorder,
-        col === 8 && styles.rightBorder,
-        row % 3 === 1 && col % 3 === 1 && styles.centerCell,
-    ]} onPress={() => router.push(`/goal/${row}-${col}`)}/>;
+    return (
+        <LinearGradient
+            colors={['#FF7CAB', '#3F64C7', '#F0732E']}
+            style={styles.gradientBorder}
+        >
+            <Pressable
+                style={[
+                    styles.cell,
+                    row % 3 === 0 && styles.topBorder,
+                    col % 3 === 0 && styles.leftBorder,
+                    row === 8 && styles.bottomBorder,
+                    col === 8 && styles.rightBorder,
+                    row % 3 === 1 && col % 3 === 1 && styles.centerCell,
+                ]}
+                onPress={() => router.push(`/goal/${row}-${col}`)}
+            />
+        </LinearGradient>
+    );
 }
 
 const styles = StyleSheet.create({
     cell: {
-        width: '11.1111%',
-        height: '11.1111%',
+        width: '100%',
+        height: '100%',
         backgroundColor: '#E8E1D8',
         borderWidth: 0.5,
-        borderColor: '#888',
+        borderColor: '#E8E1D8',
+    },
+
+    gradientBorder: {
+        width: '11.1111%',
+        height: '11.1111%',
+        padding: 2,
     },
 
     bgRed: {

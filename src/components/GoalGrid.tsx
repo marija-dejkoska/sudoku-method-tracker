@@ -21,6 +21,7 @@ export default function GoalGrid() {
             height: 360,
             flexDirection: 'row',
             flexWrap: 'wrap',
+            
         },
 
 

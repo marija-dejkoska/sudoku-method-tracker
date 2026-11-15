@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, StyleSheet, View, type ViewStyle } from 'react-native';
 
 // Exact original artwork, exported frame-by-frame from the supplied GIF.

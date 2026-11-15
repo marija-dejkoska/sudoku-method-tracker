@@ -1,74 +1,52 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
-type GoalCellProps = {row: number; col: number; }
-export default function GoalCell({ row, col }: GoalCellProps) {
-    const router = useRouter();
+type GoalCellProps = {
+  row: number;
+  col: number;
+  size: number;
+};
 
-    return (
-        <LinearGradient
-            colors={['white', 'white']}
-            style={styles.gradientBorder}
-        >
-            <Pressable
-                style={[
-                    styles.cell,
-                    row % 3 === 0 && styles.topBorder,
-                    col % 3 === 0 && styles.leftBorder,
-                    row === 8 && styles.bottomBorder,
-                    col === 8 && styles.rightBorder,
-                    row % 3 === 1 && col % 3 === 1 && styles.centerCell,
-                    
-                ]}
-                onPress={() => router.push(`/goal/${row}-${col}`)}
-            />
-        </LinearGradient>
-    );
+export default function GoalCell({ row, col, size }: GoalCellProps) {
+  const router = useRouter();
+
+  const sectionNumber =
+    Math.floor(row / 3) * 3 + Math.floor(col / 3) + 1;
+
+  const isTintedSection = [1, 3, 5, 7, 9].includes(sectionNumber);
+  const isCenter = row % 3 === 1 && col % 3 === 1;
+
+  return (
+    <Pressable
+      onPress={() => router.push(`/goal/${row}-${col}`)}
+      style={({ pressed }) => [
+        styles.cell,
+        {
+          width: size,
+          height: size,
+          backgroundColor: isCenter
+            ? '#4C63FF'
+            : isTintedSection
+            ? '#EEF2FF'
+            : '#FFFFFF',
+
+          borderTopWidth: row === 0 ? 1.5 : row % 3 === 0 ? 1.5 : 0.5,
+          borderLeftWidth: col === 0 ? 1.5 : col % 3 === 0 ? 1.5 : 0.5,
+          borderRightWidth: col === 8 ? 1.5 : col % 3 === 2 ? 1.5 : 0.5,
+          borderBottomWidth: row === 8 ? 1.5 : row % 3 === 2 ? 1.5 : 0.5,
+        },
+        pressed && styles.pressedCell,
+      ]}
+    />
+  );
 }
 
 const styles = StyleSheet.create({
-    cell: {
-        width: '100%',
-        height: '100%',
-        backgroundColor: 'black',
-        borderWidth: 0,
-        borderColor: 'black',
-    },
+  cell: {
+    borderColor: '#151515',
+  },
 
-    gradientBorder: {
-        width: '11.1111%',
-        height: '11.1111%',
-        padding: 1.5,
-    },
-
-    bgRed: {
-        backgroundColor: 'red',
-    },
-
-    bgDarkGray: {
-        backgroundColor: 'darkgray',
-    },
-
-    topBorder: {
-        borderTopWidth: 2,
-    },
-
-    leftBorder: {
-        borderLeftWidth: 2,
-    },
-
-    bottomBorder: {
-        borderBottomWidth: 2,
-    },
-
-    rightBorder: {
-        borderRightWidth: 2,
-    },
-
-    centerCell: {
-        backgroundColor: '',
-    },
-
-    
+  pressedCell: {
+    backgroundColor: '#C9D4FF',
+  },
 });

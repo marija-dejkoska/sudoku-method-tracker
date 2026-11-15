@@ -8,7 +8,7 @@ export default function GoalCell({ row, col }: GoalCellProps) {
 
     return (
         <LinearGradient
-            colors={['#FF7CAB', '#3F64C7', '#F0732E']}
+            colors={['white', 'white']}
             style={styles.gradientBorder}
         >
             <Pressable
@@ -19,6 +19,7 @@ export default function GoalCell({ row, col }: GoalCellProps) {
                     row === 8 && styles.bottomBorder,
                     col === 8 && styles.rightBorder,
                     row % 3 === 1 && col % 3 === 1 && styles.centerCell,
+                    
                 ]}
                 onPress={() => router.push(`/goal/${row}-${col}`)}
             />
@@ -30,19 +31,23 @@ const styles = StyleSheet.create({
     cell: {
         width: '100%',
         height: '100%',
-        backgroundColor: '#E8E1D8',
-        borderWidth: 0.5,
-        borderColor: '#E8E1D8',
+        backgroundColor: 'black',
+        borderWidth: 0,
+        borderColor: 'black',
     },
 
     gradientBorder: {
         width: '11.1111%',
         height: '11.1111%',
-        padding: 2,
+        padding: 1.5,
     },
 
     bgRed: {
         backgroundColor: 'red',
+    },
+
+    bgDarkGray: {
+        backgroundColor: 'darkgray',
     },
 
     topBorder: {
@@ -62,7 +67,7 @@ const styles = StyleSheet.create({
     },
 
     centerCell: {
-        backgroundColor: '#361D1352',
+        backgroundColor: '',
     },
 
     

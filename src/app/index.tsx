@@ -8,7 +8,7 @@ export default function HomeScreen() {
       <View style={styles.topBar}>
         <View style={styles.systemTag}>
           <View style={styles.systemDot} />
-          <Text style={styles.systemText}>MYGOALS / SYSTEM 01</Text>
+          <Text style={styles.systemText}>MY GOALS / SYSTEM 01</Text>
         </View>
 
         <View style={styles.miniBadge}>
@@ -18,7 +18,7 @@ export default function HomeScreen() {
 
       <View style={styles.hero}>
         <View style={styles.titleBlock}>
-          <Text style={styles.title}>MY</Text>
+          <Text style={styles.title}>SUDOKU</Text>
           <Text style={styles.title}>GOALS</Text>
           <View style={styles.blueUnderline} />
         </View>

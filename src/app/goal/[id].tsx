@@ -1,8 +1,15 @@
+import ActivityLogger from '@/components/ActivityLogger';
+import GoalLog from '@/components/GoalLog';
 import { useLocalSearchParams } from 'expo-router';
-import { Text, View } from 'react-native';
-
+import { useState } from 'react';
+import { View } from 'react-native';
 export default function GoalPage() {
-    const { id } = useLocalSearchParams();
+    const { id } = useLocalSearchParams<{ id: string }>();
+    const [counter, setCounter] = useState(0);
+
+    function incrementCounter(){
+        setCounter(prev => prev+1);
+    }
 
     return (
         <View style={{
@@ -11,9 +18,8 @@ export default function GoalPage() {
             justifyContent: 'center',
             alignItems: 'center'
         }}>
-            <Text style={{ color: 'black', fontSize: 24 }}>
-                Goal ID: {id}
-            </Text>
+            {id && <GoalLog id={id} />}
+            <ActivityLogger counter={counter} incrementCounter={incrementCounter}/>
         </View>
     );
 }

@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import LogCell from './LogCell';
 
-export default function GoalLog() {
+export default function GoalLog({ id }: {id: string} ) {
   return (
     <View style={styles.log}>
       {Array.from({ length: 52 }, (_, week) => (

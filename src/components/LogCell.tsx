@@ -11,6 +11,6 @@ const styles = StyleSheet.create({
         width: 10,
         height: 10,
         borderRadius: 2,
-        backgroundColor: 'pink',
+        backgroundColor: 'lightgray',
     }
 })

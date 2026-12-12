@@ -1,6 +1,14 @@
+
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 type GoalCellProps = {
   row: number;
@@ -8,10 +16,17 @@ type GoalCellProps = {
   size: number;
 };
 
+type Period = 'Day' | 'Week' | 'Month' | 'Year';
+
 export default function GoalCell({ row, col, size }: GoalCellProps) {
   const router = useRouter();
+
   const [modalVisible, setModalVisible] = useState(false);
-  const [goalName, setGoalName]  = useState("");
+  const [goalName, setGoalName] = useState("");
+  const [frequency, setFrequency] = useState(1);
+  const [period, setPeriod] = useState<Period>('Day');
+
+  const periods: Period[] = ['Day', 'Week', 'Month', 'Year'];
 
   const sectionNumber =
     Math.floor(row / 3) * 3 + Math.floor(col / 3) + 1;
@@ -25,15 +40,16 @@ export default function GoalCell({ row, col, size }: GoalCellProps) {
         onPress={() => {
           router.push({
             pathname: '/goal/[id]',
-            params: { id: `${row}-${col}` },
+            params: {
+              id: `${row}-${col}`,
+              name: goalName,
+              frequency: frequency.toString(),
+              period: period,
+            },
           });
         }}
 
-        onLongPress={() => {
-          if (isCenter) {
-            setModalVisible(true);
-          }
-        }}
+        onLongPress={() => setModalVisible(true)}
 
         delayLongPress={500}
 
@@ -48,14 +64,15 @@ export default function GoalCell({ row, col, size }: GoalCellProps) {
               ? '#EEF2FF'
               : '#FFFFFF',
 
-            borderTopWidth: row === 0 ? 1.5 : row % 3 === 0 ? 1.5 : 0.5,
-            borderLeftWidth: col === 0 ? 1.5 : col % 3 === 0 ? 1.5 : 0.5,
-            borderRightWidth: col === 8 ? 1.5 : col % 3 === 2 ? 1.5 : 0.5,
-            borderBottomWidth: row === 8 ? 1.5 : row % 3 === 2 ? 1.5 : 0.5,
+            borderTopWidth: row % 3 === 0 ? 1.5 : 0.5,
+            borderLeftWidth: col % 3 === 0 ? 1.5 : 0.5,
+            borderRightWidth: col % 3 === 2 ? 1.5 : 0.5,
+            borderBottomWidth: row % 3 === 2 ? 1.5 : 0.5,
           },
           pressed && styles.pressedCell,
         ]}
       />
+
       <Modal
         visible={modalVisible}
         transparent={true}
@@ -64,18 +81,106 @@ export default function GoalCell({ row, col, size }: GoalCellProps) {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text>Customize</Text>
-            
-            <TextInput 
-            placeholder='enter goal name'
-            placeholderTextColor='#999'
-            value={goalName}
-            onChangeText={setGoalName}
-            style={styles.nameInput}
+
+            {/* Header */}
+
+            <Text style={styles.title}>
+              Customize goal
+            </Text>
+
+            <Text style={styles.subtitle}>
+              Make it part of your routine.
+            </Text>
+
+            {/* Goal name */}
+
+            <Text style={styles.label}>GOAL NAME</Text>
+
+            <TextInput
+              placeholder="Enter goal name"
+              placeholderTextColor="#999"
+              value={goalName}
+              onChangeText={setGoalName}
+              style={styles.nameInput}
             />
-            <Pressable onPress={() => setModalVisible(false)}>
-              <Text style={styles.upperPadding}>Close</Text>
+
+            {/* Frequency */}
+
+            <Text style={styles.label}>FREQUENCY</Text>
+
+            <View style={styles.frequencyContainer}>
+
+              <Pressable
+                style={styles.counterButton}
+                onPress={() =>
+                  setFrequency(prev => Math.max(1, prev - 1))
+                }
+              >
+                <Text style={styles.counterButtonText}>−</Text>
+              </Pressable>
+
+              <View style={styles.frequencyValue}>
+                <Text style={styles.frequencyNumber}>
+                  {frequency}
+                </Text>
+                <Text style={styles.frequencyUnit}>
+                  {frequency === 1 ? 'time' : 'times'}
+                </Text>
+              </View>
+
+              <Pressable
+                style={styles.counterButton}
+                onPress={() =>
+                  setFrequency(prev => prev + 1)
+                }
+              >
+                <Text style={styles.counterButtonText}>+</Text>
+              </Pressable>
+
+            </View>
+
+            {/* Period selection */}
+
+            <Text style={styles.label}>REPEAT EVERY</Text>
+
+            <View style={styles.periodContainer}>
+              {periods.map(item => (
+                <Pressable
+                  key={item}
+                  onPress={() => setPeriod(item)}
+                  style={[
+                    styles.periodButton,
+                    period === item && styles.selectedPeriod,
+                  ]}
+                >
+                  <Text style={[
+                    styles.periodText,
+                    period === item && styles.selectedPeriodText,
+                  ]}>
+                    {item}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            {/* Summary */}
+
+            <Text style={styles.summary}>
+              {frequency} {frequency === 1 ? 'time' : 'times'}
+              {' per '}{period.toLowerCase()}
+            </Text>
+
+            {/* Save */}
+
+            <Pressable
+              style={styles.saveButton}
+              onPress={() => setModalVisible(false)}
+            >
+              <Text style={styles.saveButtonText}>
+                Save changes
+              </Text>
             </Pressable>
+
           </View>
         </View>
       </Modal>
@@ -88,10 +193,6 @@ const styles = StyleSheet.create({
     borderColor: '#151515',
   },
 
-  upperPadding: {
-    paddingTop: 20,
-  },
-
   pressedCell: {
     backgroundColor: '#C9D4FF',
   },
@@ -100,25 +201,138 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(15, 20, 40, 0.35)',
   },
 
   modalContent: {
-    backgroundColor: 'white',
-    padding: 24,
-    borderRadius: 12,
-    width: '80%',
-    maxWidth: 400,
+    backgroundColor: '#FFFFFF',
+    padding: 26,
+    borderRadius: 20,
+    width: '85%',
+    maxWidth: 380,
+    shadowColor: '#151515',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    elevation: 8,
+  },
+
+  title: {
+    fontSize: 23,
+    fontWeight: '600',
+    color: '#151515',
+  },
+
+  subtitle: {
+    fontSize: 13,
+    color: '#9295A3',
+    marginTop: 5,
+    marginBottom: 26,
+  },
+
+  label: {
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 1.2,
+    color: '#777B8D',
+    marginBottom: 10,
   },
 
   nameInput: {
     borderWidth: 1,
-    borderColor: '#151515',
-    borderRadius: 8,
-    padding: 12,
-    marginVertical: 10,
-    fontSize: 16,
-    color: "#151515",
+    borderColor: '#E0E3EE',
+    backgroundColor: '#FAFAFD',
+    borderRadius: 10,
+    padding: 14,
+    fontSize: 15,
+    color: '#151515',
+    marginBottom: 24,
   },
 
+  frequencyContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F5F6FC',
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 24,
+  },
+
+  counterButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  counterButtonText: {
+    fontSize: 24,
+    color: '#4C63FF',
+    fontWeight: '500',
+  },
+
+  frequencyValue: {
+    alignItems: 'center',
+  },
+
+  frequencyNumber: {
+    fontSize: 30,
+    fontWeight: '600',
+    color: '#151515',
+  },
+
+  frequencyUnit: {
+    fontSize: 12,
+    color: '#9295A3',
+  },
+
+  periodContainer: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+
+  periodButton: {
+    flex: 1,
+    backgroundColor: '#EEF2FF',
+    borderRadius: 9,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+
+  selectedPeriod: {
+    backgroundColor: '#4C63FF',
+  },
+
+  periodText: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#4C63FF',
+  },
+
+  selectedPeriodText: {
+    color: '#FFFFFF',
+  },
+
+  summary: {
+    textAlign: 'center',
+    fontSize: 13,
+    color: '#777B8D',
+    marginVertical: 20,
+  },
+
+  saveButton: {
+    backgroundColor: '#4C63FF',
+    padding: 14,
+    borderRadius: 11,
+    alignItems: 'center',
+  },
+
+  saveButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
+  },
 });

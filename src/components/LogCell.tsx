@@ -1,8 +1,11 @@
 import { StyleSheet, View } from "react-native";
 
-export default function LogCell() {
+export default function LogCell({ date, counter}: { date: Date; counter: number }) {
     return (
-        <View style={styles.square}/>
+        <View style={[
+            styles.square,
+            { backgroundColor: counter > 0 ? 'green' : 'lightgray' }
+        ]}/>
     )
 }
 

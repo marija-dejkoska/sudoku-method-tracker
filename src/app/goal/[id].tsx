@@ -18,7 +18,7 @@ export default function GoalPage() {
             justifyContent: 'center',
             alignItems: 'center'
         }}>
-            {id && <GoalLog id={id} />}
+            {id && <GoalLog id={id} counter={counter}/>}
             <ActivityLogger counter={counter} incrementCounter={incrementCounter}/>
         </View>
     );

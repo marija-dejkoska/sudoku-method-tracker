@@ -1,48 +1,66 @@
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useGoals } from '../context/GoalContext';
 import LogCell from './LogCell';
 
-export default function GoalLog({ id, counter }: { id: string; counter: number } ) {
-  const today = new Date(); // todays date
-  const startDate = new Date(today.getFullYear(), 0, 1); // Jan 1st of the current year
-  
-  startDate.setDate(
-    startDate.getDate() - (startDate.getDay() + 6)%7
-  );
+export default function GoalLog({ id }: { id: string }) {
+    const { counters, targets } = useGoals();
 
+    const goalHistory = counters[id] ?? {};
+    const target = targets[id] ?? 1;
 
-  return (
-    <View style={styles.log}>
-      {Array.from({ length: 53 }, (_, week) => (
-        <View key={week} style={styles.week}>
-          {Array.from({ length: 7 }, (_, day) => {
-            const date = new Date(startDate);
-            date.setDate(startDate.getDate() + week * 7 + day);
-            //console.log(date.toDateString(), today.toDateString());
-            const isToday = date.toDateString() === today.toDateString();
-            /* if (isToday) {
-              console.log("Today's counter:", counter);
-            } */
-            return (
-              <LogCell 
-                key={day}
-                date={date}
-                counter={isToday ? counter : 0}
-              />
-            );
-          })}
+    function getDate(week: number, day: number) {
+        const date = new Date();
+
+        date.setDate(date.getDate() - 363 + week * 7 + day);
+
+        return date.toLocaleDateString('en-CA');
+    }
+
+    return (
+        <View style={styles.wrapper}>
+            <ScrollView
+    horizontal
+    showsHorizontalScrollIndicator={false}
+    ref={ref => {
+        ref?.scrollToEnd({ animated: false });
+    }}
+>
+                <View style={styles.container}>
+                    {Array.from({ length: 52 }, (_, week) => (
+                        <View key={week} style={styles.week}>
+                            {Array.from({ length: 7 }, (_, day) => {
+                                const date = getDate(week, day);
+                                const count = goalHistory[date] ?? 0;
+
+                                return (
+                                    <LogCell
+                                        key={day}
+                                        count={count}
+                                        target={target}
+                                    />
+                                );
+                            })}
+                        </View>
+                    ))}
+                </View>
+            </ScrollView>
         </View>
-      ))}
-    </View>
-  );
+    );
 }
 
 const styles = StyleSheet.create({
-  log: {
-    flexDirection: 'row',
-    gap: 3,
-  },
-  week: {
-    flexDirection: 'column',
-    gap: 3,
-  },
+    wrapper: {
+        width: '100%',
+        backgroundColor: '#FFFFFF',
+        borderRadius: 12,
+        padding: 15,
+    },
+    container: {
+        flexDirection: 'row',
+        gap: 3,
+    },
+    week: {
+        flexDirection: 'column',
+        gap: 3,
+    },
 });

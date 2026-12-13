@@ -1,19 +1,31 @@
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View } from 'react-native';
 
-export default function LogCell({ date, counter}: { date: Date; counter: number }) {
+type LogCellProps = {
+    count: number;
+    target: number;
+};
+
+export default function LogCell({ count, target }: LogCellProps) {
+    const progress = Math.min(count / target, 1);
+
+    const color = count === 0
+        ? '#E5E5E5'
+        : `rgba(76, 175, 80, ${progress})`;
+
     return (
-        <View style={[
-            styles.square,
-            { backgroundColor: counter > 0 ? 'green' : 'lightgray' }
-        ]}/>
-    )
+        <View
+            style={[
+                styles.cell,
+                { backgroundColor: color }
+            ]}
+        />
+    );
 }
 
 const styles = StyleSheet.create({
-    square: {
+    cell: {
         width: 10,
         height: 10,
         borderRadius: 2,
-        backgroundColor: 'lightgray',
-    }
-})
+    },
+});

@@ -1,4 +1,3 @@
-
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -9,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useGoals, type Frequency } from '../context/GoalContext';
 
 type GoalCellProps = {
   row: number;
@@ -18,8 +18,30 @@ type GoalCellProps = {
 
 type Period = 'Day' | 'Week' | 'Month' | 'Year';
 
+const periodMap: Record<Period, Frequency> = {
+  Day: 'daily',
+  Week: 'weekly',
+  Month: 'monthly',
+  Year: 'yearly',
+};
+
+const reversePeriodMap: Record<Frequency, Period> = {
+  daily: 'Day',
+  weekly: 'Week',
+  monthly: 'Month',
+  yearly: 'Year',
+};
+
 export default function GoalCell({ row, col, size }: GoalCellProps) {
   const router = useRouter();
+  const id = `${row}-${col}`;
+
+  const {
+    targets,
+    frequencies,
+    updateTarget,
+    updateFrequency,
+  } = useGoals();
 
   const [modalVisible, setModalVisible] = useState(false);
   const [goalName, setGoalName] = useState("");
@@ -34,6 +56,18 @@ export default function GoalCell({ row, col, size }: GoalCellProps) {
   const isTintedSection = [1, 3, 5, 7, 9].includes(sectionNumber);
   const isCenter = row % 3 === 1 && col % 3 === 1;
 
+  function openModal() {
+    setFrequency(targets[id] ?? 1);
+    setPeriod(reversePeriodMap[frequencies[id] ?? 'daily']);
+    setModalVisible(true);
+  }
+
+  function saveChanges() {
+    updateTarget(id, frequency);
+    updateFrequency(id, periodMap[period]);
+    setModalVisible(false);
+  }
+
   return (
     <>
       <Pressable
@@ -41,16 +75,15 @@ export default function GoalCell({ row, col, size }: GoalCellProps) {
           router.push({
             pathname: '/goal/[id]',
             params: {
-              id: `${row}-${col}`,
+              id: id,
               name: goalName,
-              frequency: frequency.toString(),
-              period: period,
+              frequency: (targets[id] ?? 1).toString(),
+              period: reversePeriodMap[frequencies[id] ?? 'daily'],
             },
           });
         }}
 
-        onLongPress={() => setModalVisible(true)}
-
+        onLongPress={openModal}
         delayLongPress={500}
 
         style={({ pressed }) => [
@@ -82,8 +115,6 @@ export default function GoalCell({ row, col, size }: GoalCellProps) {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
 
-            {/* Header */}
-
             <Text style={styles.title}>
               Customize goal
             </Text>
@@ -92,9 +123,9 @@ export default function GoalCell({ row, col, size }: GoalCellProps) {
               Make it part of your routine.
             </Text>
 
-            {/* Goal name */}
-
-            <Text style={styles.label}>GOAL NAME</Text>
+            <Text style={styles.label}>
+              GOAL NAME
+            </Text>
 
             <TextInput
               placeholder="Enter goal name"
@@ -104,9 +135,9 @@ export default function GoalCell({ row, col, size }: GoalCellProps) {
               style={styles.nameInput}
             />
 
-            {/* Frequency */}
-
-            <Text style={styles.label}>FREQUENCY</Text>
+            <Text style={styles.label}>
+              FREQUENCY
+            </Text>
 
             <View style={styles.frequencyContainer}>
 
@@ -123,6 +154,7 @@ export default function GoalCell({ row, col, size }: GoalCellProps) {
                 <Text style={styles.frequencyNumber}>
                   {frequency}
                 </Text>
+
                 <Text style={styles.frequencyUnit}>
                   {frequency === 1 ? 'time' : 'times'}
                 </Text>
@@ -139,9 +171,9 @@ export default function GoalCell({ row, col, size }: GoalCellProps) {
 
             </View>
 
-            {/* Period selection */}
-
-            <Text style={styles.label}>REPEAT EVERY</Text>
+            <Text style={styles.label}>
+              REPEAT EVERY
+            </Text>
 
             <View style={styles.periodContainer}>
               {periods.map(item => (
@@ -163,18 +195,14 @@ export default function GoalCell({ row, col, size }: GoalCellProps) {
               ))}
             </View>
 
-            {/* Summary */}
-
             <Text style={styles.summary}>
               {frequency} {frequency === 1 ? 'time' : 'times'}
               {' per '}{period.toLowerCase()}
             </Text>
 
-            {/* Save */}
-
             <Pressable
               style={styles.saveButton}
-              onPress={() => setModalVisible(false)}
+              onPress={saveChanges}
             >
               <Text style={styles.saveButtonText}>
                 Save changes

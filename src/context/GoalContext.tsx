@@ -1,11 +1,17 @@
 import type { ReactNode } from 'react';
 import { createContext, useContext, useState } from 'react';
 
+export type Frequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
+
 type GoalContextType = {
     counters: Record<string, Record<string, number>>;
     incrementCounter: (id: string) => void;
+
     targets: Record<string, number>;
     updateTarget: (id: string, target: number) => void;
+
+    frequencies: Record<string, Frequency>;
+    updateFrequency: (id: string, frequency: Frequency) => void;
 };
 
 const GoalContext = createContext<GoalContextType>({
@@ -13,6 +19,8 @@ const GoalContext = createContext<GoalContextType>({
     incrementCounter: () => {},
     targets: {},
     updateTarget: () => {},
+    frequencies: {},
+    updateFrequency: () => {},
 });
 
 export function GoalProvider({ children }: { children: ReactNode }) {
@@ -23,6 +31,10 @@ export function GoalProvider({ children }: { children: ReactNode }) {
 
     const [targets, setTargets] = useState<
         Record<string, number>
+    >({});
+
+    const [frequencies, setFrequencies] = useState<
+        Record<string, Frequency>
     >({});
 
     function incrementCounter(id: string) {
@@ -44,12 +56,21 @@ export function GoalProvider({ children }: { children: ReactNode }) {
         }));
     }
 
+    function updateFrequency(id: string, frequency: Frequency) {
+        setFrequencies(prev => ({
+            ...prev,
+            [id]: frequency,
+        }));
+    }
+
     return (
         <GoalContext.Provider value={{
             counters,
             incrementCounter,
             targets,
-            updateTarget
+            updateTarget,
+            frequencies,
+            updateFrequency,
         }}>
             {children}
         </GoalContext.Provider>

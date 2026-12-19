@@ -25,9 +25,9 @@ export default function HomeScreen(){
   return <SafeAreaView style={s.safe} edges={['top','bottom']}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.scroll}>
       <View style={s.page}>
-        <Pressable style={s.top} onPress={()=>setSelected(null)}><Text style={s.mono}>MYGOALS.</Text><Text style={s.mono}>{date}</Text></Pressable>
+        <Pressable style={s.top} onPress={()=>setSelected(null)}><Text style={s.mono}>SUDOKU GOALS.</Text><Text style={s.mono}>{date}</Text></Pressable>
         <Pressable onPress={()=>setSelected(null)} style={{marginTop:28,marginBottom:22}}>
-          <Text style={[s.heading,{fontSize:desktop?86:54,lineHeight:desktop?82:54},selected&&{color:colors.mahogany}]}>{selected?goals.nameOf(selected):'my goals.'}</Text>
+          <Text style={[s.heading,{fontSize:desktop?86:54,lineHeight:desktop?82:54},selected&&{color:colors.mahogany}]}>{selected?goals.nameOf(selected):'sudoku goals.'}</Text>
           <Text style={[s.mono,{marginTop:10}]}>{selected?'Target / '+frequencyLabel[goals.frequencies[selected]??'daily']:'Nine goals · 81 activities'}</Text>
         </Pressable>
         <View style={[s.main,desktop&&{flexDirection:'row',alignItems:'flex-start',gap:44}]}>
